@@ -30,7 +30,7 @@ python -m pip install -r requirements.txt
 python tools/check_repository.py
 ```
 
-这是一套直接从 `main/` 源码目录运行的工程，不要求安装作者的原研究项目。共享路径在 `configs/paths.yaml`；数据输出路径通过各实验 YAML 设置。
+这是一套直接从仓库根目录运行的源码工程，不要求安装作者的原研究项目。共享路径在 `configs/paths.yaml`；数据输出路径通过各实验 YAML 设置。
 
 现有训练代码使用 `tsl.experiment.Experiment`、SpatioTemporalDataModule 和相应模型接口。不同 TSL/PyG/PyTorch 组合需要兼容。作者尚未提供服务器的 Python、PyG、TSL 及其他依赖精确版本，因此当前依赖清单仍不是完整环境锁定文件；Python 3.10 或更新版本是公开工程的建议，不是对论文服务器 Python 版本的确认。
 
@@ -48,5 +48,5 @@ PyTables 未安装时 HDF 专项测试会明确跳过；完整验证需安装 `t
 
 部分 Anaconda 环境同时载入多个 OpenMP 库时，可以在测试进程设置 `MKL_THREADING_LAYER=SEQUENTIAL`。不要通过忽略数值错误、伪造数据指纹或解除掩码校验来通过测试。
 
-仓库根目录的 `.github/workflows/tests.yml` 在推送或 PR 时进入 `main/` 执行源码资源检查与数值测试；该流程不替代真实数据集/GPU 复现实验。
+仓库根目录的 `.github/workflows/tests.yml` 在推送或 PR 时直接从根目录执行源码资源检查与数值测试；该流程不替代真实数据集/GPU 复现实验。
 
