@@ -1,6 +1,6 @@
 # MOR-ACP
 
-Multi-Order Relational Adaptive Conformal Prediction for multivariate time-series forecasting.
+A Spatiotemporal Prediction Uncertainty Quantification Framework Based on Multi-Order Relation Learning and Hierarchical Adaptive Conformal Inference.
 
 The implementation has two method modules:
 
