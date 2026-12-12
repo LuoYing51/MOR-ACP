@@ -1,0 +1,8 @@
+# Numerical replay, contract and report tests; no TSL/PyG training installation.
+numpy<2
+pandas
+scipy
+PyYAML
+torch
+tables
+matplotlib

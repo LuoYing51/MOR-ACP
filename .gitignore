@@ -1,0 +1,12 @@
+# Exclude local files created beside the source and figure directories.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
+.env.*
+outputs/
+logs/
+*.log
+.DS_Store
+Thumbs.db

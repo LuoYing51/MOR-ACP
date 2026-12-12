@@ -1,0 +1,31 @@
+# @package _global_
+# MOR-MQR conditional multi-quantile model.
+
+model:
+  name: mor_mqr
+  hparams: {}
+  encoder:
+    name: mor_mqr
+    hparams:
+      hidden_size: 64
+      emb_size: 16
+      temporal_layers: 1
+      gnn_layers: 2
+      activation: 'elu'
+      conv_type: 'aniso'
+      n_neighbors: 20
+      sparsify_gradient: True
+      at_most_k: False
+      dropout_emb: 0.
+
+      AdaHCM_topk: 25
+      hyperedge_rate: 0.8
+      hgcn_layers: 2
+      AdaHCM_embed_dims: 64
+      n_scales: 6  # Preserved source configuration; ignored by the SGWT-free MOR-MQR encoder.
+
+
+  decoder:
+    name: multiquantile
+    hparams:
+      hidden_size: 64

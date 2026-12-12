@@ -1,0 +1,45 @@
+schema_version: hg_g_mlp_ablation_v1
+seeds:
+- 42
+- 52
+- 62
+- 72
+- 82
+alphas:
+- 0.05
+- 0.1
+- 0.2
+device: cuda:0
+output_dir: ../outputs/stage2
+protocol:
+  deterministic_torch: true
+  strict_five_seed_protocol: true
+  require_independent_stage1_by_seed: false
+datasets:
+  LA:
+    stage1_dir: ../data/stage1/LA/seed_42
+    stage1_dir_by_seed: {}
+    split_path: ../config/global_splits_la_time_safe_reviewed_no_tune.npz
+  Solar:
+    stage1_dir: ../data/stage1/Solar/seed_42
+    stage1_dir_by_seed: {}
+    split_path: ../config/global_splits_solar_time_safe_reviewed_no_tune.npz
+  Electricity:
+    stage1_dir: ../data/stage1/Electricity/seed_42
+    stage1_dir_by_seed: {}
+    split_path: ../config/global_splits_elec_time_safe_reviewed_no_tune.npz
+stage3:
+  hg_top_k: 16
+  support_decay: 0.95
+  hyperedge_gamma_scale: 1.0
+  hyperedge_prior_strength: 24.0
+  graph_gamma_scale: 0.5
+  graph_prior_strength: 48.0
+  graph_mix: 0.5
+  graph_temperature: 1.0
+  graph_confidence_floor: 0.1
+  graph_scale_lambda: 0.2
+  graph_recenter_lambda: 0.1
+  node_prior_strength: 24.0
+  horizon_prior_strength: 24.0
+stage2_hydra_overrides: []

@@ -1,0 +1,37 @@
+experiment_config: mor_mqr.yaml
+signed_reference_config: shaci.yaml
+output_dir: ../outputs/sensitivity
+storage:
+  mode: metrics
+reporting:
+  auto_plot: true
+reuse_stage2_roots:
+- ../outputs/stage2
+- ../outputs/legacy_sensitivity
+dataset_overrides:
+  LA:
+    stage1_dir: ../data/stage1/LA/seed_42
+    stage1_dir_by_seed: {}
+    split_path: ../config/global_splits_la_time_safe_reviewed_no_tune.npz
+  Solar:
+    stage1_dir: ../data/stage1/Solar/seed_42
+    stage1_dir_by_seed: {}
+    split_path: ../config/global_splits_solar_time_safe_reviewed_no_tune.npz
+  Electricity:
+    stage1_dir: ../data/stage1/Electricity/seed_42
+    stage1_dir_by_seed: {}
+    split_path: ../config/global_splits_elec_time_safe_reviewed_no_tune.npz
+reference:
+  hyperedge_rate: 0.8
+  online_gamma: 0.01
+grids:
+  online_gamma:
+  - 0
+  - 0.0025
+  - 0.005
+  - 0.01
+  - 0.02
+stage3_base_configs:
+  LA: ../config/ACI/shaci_la.yaml
+  Solar: ../config/ACI/shaci_solar.yaml
+  Electricity: ../config/ACI/shaci_electricity.yaml

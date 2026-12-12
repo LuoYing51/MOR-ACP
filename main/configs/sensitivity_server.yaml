@@ -1,0 +1,25 @@
+experiment_config: mor_mqr_server.yaml
+signed_reference_config: shaci.yaml
+output_dir: ../outputs/sensitivity
+storage:
+  mode: metrics
+reporting:
+  auto_plot: true
+reuse_stage2_roots:
+- ../outputs/stage2
+- ../outputs/legacy_sensitivity
+dataset_overrides: {}
+reference:
+  hyperedge_rate: 0.8
+  online_gamma: 0.01
+grids:
+  online_gamma:
+  - 0
+  - 0.0025
+  - 0.005
+  - 0.01
+  - 0.02
+stage3_base_configs:
+  LA: ../config/ACI/shaci_la.yaml
+  Solar: ../config/ACI/shaci_solar.yaml
+  Electricity: ../config/ACI/shaci_electricity.yaml

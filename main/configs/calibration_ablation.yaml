@@ -1,0 +1,36 @@
+schema_version: signed_mainline_ablation_v1
+score_mode: signed
+seeds:
+- 42
+- 52
+- 62
+- 72
+- 82
+alphas:
+- 0.05
+- 0.1
+- 0.2
+stage2_source_root: ../outputs/stage2
+output_dir: ../outputs/signed_ablation
+dataset_directory_names: {}
+stage2_overrides: {}
+stage3:
+  hg_top_k: 16
+  support_decay: 0.95
+  hyperedge_gamma_scale: 1.0
+  hyperedge_prior_strength: 24.0
+  graph_gamma_scale: 0.5
+  graph_prior_strength: 48.0
+  graph_mix: 0.5
+  graph_temperature: 1.0
+  graph_confidence_floor: 0.1
+  graph_scale_lambda: 0.2
+  graph_recenter_lambda: 0.1
+  node_prior_strength: 24.0
+  horizon_prior_strength: 24.0
+  min_interval_width: 0.0
+variants:
+- full
+- wo_stage3_structure_global_only
+- wo_stage3_structure
+- wo_dual_axis_aci

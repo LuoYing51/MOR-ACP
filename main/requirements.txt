@@ -1,0 +1,21 @@
+# Full reproduction dependencies. Install matching PyTorch/PyG platform wheels first.
+numpy<2
+pandas
+scipy
+PyYAML
+tables
+# Paper experiments used the CUDA 12.4 build of PyTorch 2.6.0.
+torch==2.6.0
+torch-geometric
+torch-scatter
+torch-sparse
+torch-cluster
+torch-spatiotemporal
+pytorch-lightning
+torchmetrics
+hydra-core
+omegaconf
+einops
+scikit-learn
+matplotlib
+tqdm

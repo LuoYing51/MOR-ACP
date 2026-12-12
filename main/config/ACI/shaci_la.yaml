@@ -1,0 +1,131 @@
+# SHACI dataset preprocessing template; the public launcher supplies paths and signed engines.
+data:
+  calibration_test_predictions: outputs/stage2/LA/full/seed_42/stage2/corel_test_predictions.npz
+  hypergraph: outputs/stage2/LA/full/seed_42/stage2/corel_hypergraph.npz
+  quantiles:
+  - 0.025
+  - 0.05
+  - 0.075
+  - 0.1
+  - 0.125
+  - 0.15
+  - 0.175
+  - 0.2
+  - 0.225
+  - 0.25
+  - 0.275
+  - 0.3
+  - 0.325
+  - 0.35
+  - 0.375
+  - 0.4
+  - 0.425
+  - 0.45
+  - 0.475
+  - 0.5
+  - 0.525
+  - 0.55
+  - 0.575
+  - 0.6
+  - 0.625
+  - 0.65
+  - 0.675
+  - 0.7
+  - 0.725
+  - 0.75
+  - 0.775
+  - 0.8
+  - 0.825
+  - 0.85
+  - 0.875
+  - 0.9
+  - 0.925
+  - 0.95
+  - 0.975
+alphas:
+- 0.05
+- 0.1
+- 0.2
+monotone:
+  method: sort
+split:
+  bias_fit_fraction: 0.15
+  calibration_gate_fraction: 0.2
+hypergraph:
+  use_hyperedge_weights: true
+  structural_tau_scale: 1.0
+scale:
+  low_quantile: 0.1
+  high_quantile: 0.9
+  epsilon: 1.0e-06
+  chunk_size: 128
+  hg_scale_lambda: 0.3
+recenter:
+  hg_lambda: 0.1
+  clip_scale_multiple: 1.0
+online:
+  gamma: 0.01
+  window_size: 24
+  prior_strength: 10.0
+  alpha_floor: 0.0001
+  alpha_max: 0.5
+  global_state_bound: 1.0
+  node_state_bound: 1.0
+  horizon_state_bound: 1.0
+  gate_gain: 1.0
+  gate_global_weight: 0.25
+  gate_node_weight: 0.5
+  gate_horizon_weight: 0.5
+  gate_severity_weight: 0.1
+  gate_risk_margin: 0.0
+  hg_risk_beta: 0.1
+  hg_risk_margin: 0.0
+  max_hg_alpha_adjustment: 0.01
+metrics:
+  undercoverage_tolerance: 0.01
+  worst_fraction: 0.1
+diagnostic_objective:
+  undercoverage_tolerance: 0.02
+  under_gap_p90_weight: 10.0
+  under_gap_max_weight: 2.0
+  node_std_weight: 2.0
+  coverage_penalty: 1000.0
+experiments:
+- name: monotone_rmqr_no_conformal
+  enabled: true
+  engine: raw
+  apply_conformal: false
+- name: dual_axis_cqr_without_hypergraph
+  enabled: true
+  engine: v5
+  use_recenter: true
+  use_global_aci: true
+  use_node_aci: true
+  use_horizon_aci: true
+  hg_state_lambda: 0.0
+  use_shadow_gate: false
+  use_hg_scale: false
+  use_hg_recenter: false
+- name: hg_scale_recenter_dual_axis_cqr
+  enabled: true
+  engine: v5
+  use_recenter: true
+  use_global_aci: true
+  use_node_aci: true
+  use_horizon_aci: true
+  hg_state_lambda: 0.0
+  use_shadow_gate: false
+  use_hg_scale: true
+  use_hg_recenter: true
+reporting:
+  primary_method: hg_scale_recenter_dual_axis_cqr
+  observed_ranking:
+    coverage_shortfall_tolerance: 0.01
+    under_gap_p90_tolerance: 0.01
+output:
+  root: outputs/signed_full/LA/full/seed_42/stage3
+  timestamped: true
+  store_histories: false
+  save_interval_variants:
+  - dual_axis_cqr_without_hypergraph
+  - hg_scale_recenter_dual_axis_cqr

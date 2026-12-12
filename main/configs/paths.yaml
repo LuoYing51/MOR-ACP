@@ -1,0 +1,6 @@
+config_dir: config
+data_dir: data
+logs_dir: outputs/logs
+residuals_dir: data/residuals
+neptune_username: ''
+neptune_token: ''
