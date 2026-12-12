@@ -3,9 +3,9 @@ __pycache__/
 .pytest_cache/
 .venv/
 .env
-outputs/
-data/
-logs/
+/outputs/
+/data/
+/logs/
 *.pth
 *.pt
 *.h5
