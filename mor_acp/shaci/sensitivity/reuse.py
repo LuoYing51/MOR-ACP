@@ -28,10 +28,10 @@ def merge(left, right):
 
 
 def compose_yaml(path):
-    """Resolve this project's _global_ Hydra defaults without importing Hydra.
+    """Resolve the checked-in _global_ Hydra defaults for artifact inspection.
 
-    Reject features outside the actual checked-in defaults rather than guess.
-    Runtime launch still uses the unchanged Hydra/TSL implementation.
+    Unsupported default structures raise an error. Training configurations
+    are composed by Hydra through the TSL launcher.
     """
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
     own = {key: value for key, value in data.items() if key != "defaults"}

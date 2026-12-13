@@ -152,8 +152,7 @@ def build_config(
 
     if variant == "wo_dual_aci":
         # Only the global online state remains for each tail.
-        # Hypergraph scale/recenter, asymmetric tails and other calibration settings
-        # are untouched for a controlled Stage-3-only ablation.
+        # Retain hypergraph scale/recenter and asymmetric tail calibration.
         for item in config["experiments"]:
             if str(item.get("engine")) == "v5":
                 item["use_global_aci"] = True

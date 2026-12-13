@@ -352,10 +352,10 @@ def sparsify_hypergraph_view(
 
     Stage-2 minimum hyperedge memberships do not guarantee two distinct peer
     nodes. A nonempty neighbourhood below min_neighbors is valid: keep its
-    existing support and report the shortfall. Never fabricate links or loops.
+    existing support and report the shortfall. Propagation uses the observed links.
     An isolated row keeps zero propagation and zero HG confidence: it receives
     no HG-neighbour correction. Memberships and the independent graph branch
-    are preserved. Nonempty rows follow exactly the previous computation.
+    are preserved.
     """
 
     cfg = _CONFIG if config is None else config

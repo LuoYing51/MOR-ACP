@@ -1,9 +1,8 @@
 """Solar-specific Stage-1/2 artifact validation.
 
-The shared pipeline was written for datasets where finite zero values are valid
-observations.  SolarBenchmark deliberately masks its zero-output periods, so
-this validator requires ``zero_is_valid=False`` while retaining every other
-identity, scale, split and fingerprint check.
+Solar artifacts use ``zero_is_valid=False`` and retain the dataset observation
+mask. Validation covers output units, residual definition, dataset identity,
+node count, split path and fingerprints.
 """
 
 from __future__ import annotations
@@ -41,7 +40,7 @@ def validate_stage1_metadata(
     expected_timesteps: int | None = None,
     expected_nodes: int | None = None,
 ) -> dict[str, Any]:
-    """Validate a Solar Stage-1 artifact without weakening other checks."""
+    """Validate Solar Stage1 scale, mask policy, dataset identity and split provenance."""
 
     missing = [field for field in STAGE1_REQUIRED_FIELDS if field not in metadata]
     if missing:

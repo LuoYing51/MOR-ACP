@@ -231,7 +231,7 @@ def write_csv(path, rows):
 
 
 def seven_metric_tables(output, summary, datasets, requested_variants):
-    """Keep the two user-specified paper row sets; never invent missing rows."""
+    """Export the registered model and calibration groups from available result rows."""
     status = {}
     for group, variants in PAPER_GROUPS.items():
         selected = [r for r in summary if r["variant"] in variants]

@@ -1,4 +1,4 @@
-"""Experiment identity includes this matrix and the unchanged signed implementation.
+"""Compute ablation run identities and source fingerprints.
 
 """
 from __future__ import annotations

@@ -1,6 +1,7 @@
 """Shared residual-calibration runner utilities. Keep score fitting, gate warmup and
 evaluation roles separate; perform selection only on tuning data. Intervals remain in
-residual space until the dataset adapter restores physical predictions.
+residual space; restore_intervals exports target-space endpoints by adding
+matching Stage1 point forecasts.
 """
 
 from __future__ import annotations

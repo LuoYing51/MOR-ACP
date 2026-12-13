@@ -1,4 +1,4 @@
-"""Only rerun signed Stage3; no code path launches Stage1/Stage2 training."""
+"""Run signed calibration ablations from existing Stage2 artifacts."""
 from __future__ import annotations
 import os
 from pathlib import Path

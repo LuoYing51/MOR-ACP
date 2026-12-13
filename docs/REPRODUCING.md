@@ -17,11 +17,11 @@ python run_experiments.py point-forecast --config configs/mor_mqr.yaml --dataset
 
 Stage1 来源保持原实验设定：每个数据集固定生成并复用一份 Stage1，五个下游训练种子不要求五份点预测。公开默认写入 `data/stage1/{dataset}/seed_42`。`--config` 从 MOR-MQR 配置读取同一输出目录与划分，不能与 `--output-root` / `--split-root` 同时使用。`--dry-run` 只显示计划；不加 `--config` 时仍可用原来的两个 root 参数自定义导出位置。
 
-Stage1 已包含在源码中，不需要从外部研究工程导入。`pipelines/point_forecast/la.py`、`solar.py`、`electricity.py` 分别执行三个数据集的基础 Transformer 训练，构造滚动 OOF 与后续时段的残差，导出点预测、真实值、掩码、索引及尺度元数据。模型参数位于 `config/training/model/transformer.yaml`，各数据集训练配置位于 `config/training/`。Solar 保留原来 `solar_all` 的掩码口径，不能用旧的零值强制有效导出替代。`--seed` 指基础模型训练种子；该命令会执行完整训练，不是只生成路径或复制现有文件。
+Stage1 实现位于 `pipelines/point_forecast/`。其中 `la.py`、`solar.py`、`electricity.py` 分别执行三个数据集的基础 Transformer 训练，构造滚动 OOF 与后续时段的残差，导出点预测、真实值、掩码、索引及尺度元数据。模型参数位于 `config/training/model/transformer.yaml`，各数据集训练配置位于 `config/training/`。Solar 沿用 `solar_all` 的数据集掩码口径。`--seed` 指基础模型训练种子；该命令执行基础模型训练及 Stage1 结果导出。
 
 已有合格 Stage1 时，可在 `configs/mor_mqr.yaml` 中修改 `stage1_dir` 或 `stage1_dir_by_seed`；敏感性分析的数据映射在 `configs/sensitivity.yaml`。完整模型与消融应使用相同来源的输入与划分。
 
-Stage1 的 `--resume` 会先校验已保存文件、尺度元数据、种子、划分指纹及 HDF 必需键，再跳过完整产物；不会仅凭元数据文件存在就判定训练完成。此检查需要 PyTables。固定目录复用协议下，基础模型仍用 `--seed 42`；不要将下游的五个种子逐一传给同一个固定 Stage1 输出目录。
+Stage1 的 `--resume` 校验已保存文件、尺度元数据、种子、划分指纹及 HDF 必需键，通过后跳过该任务。此检查需要 PyTables。固定目录复用协议下，基础模型使用 `--seed 42`，下游五个种子共用这份 Stage1。
 
 ### 复用原服务器的 Stage1
 
@@ -53,7 +53,7 @@ SHACI 和两类消融读取新生成的 Stage2，因而不需要另设 Stage1 �
 
 只有缺少 Stage1、确实需要从头生成时，才运行 `point-forecast --config configs/mor_mqr_server.yaml --seed 42`。该命令将向表中位置导出结果；非空目录默认拒绝覆盖。可以先加 `--dry-run` 检查路径。
 
-旧产物的元数据记录了生成时的绝对划分路径。当前校验仍同时检查路径和指纹；复制到另一目录的同名划分文件不一定能直接通过。如果已有 Stage1 记录的是原工程划分路径，应在相应配置的 `split_path` 中指定该原文件，并确保指纹一致；不要修改旧产物元数据或重新生成不同残差来掩盖来源不一致。此前的完整模型和消融均应保持同一份 Stage1 来源。
+已有产物的元数据记录了生成时的绝对划分路径，复用时校验路径与文件指纹。如果 Stage1 记录的是原工程划分路径，应在相应配置的 `split_path` 中指定该文件，并确保指纹一致。来源或划分发生变化时，应为新的输入生成独立产物并记录对应配置。完整模型和消融均使用同一份 Stage1 来源。
 
 如需研究新的时间划分，可使用统一生成器，例如：
 
@@ -93,7 +93,7 @@ python run_experiments.py restore-intervals \
 
 `--stage1-dir` 必须是生成这些残差时使用的目录，不能根据 MOR-MQR 的 seed 另选点预测。原实验若共享同一个 Stage1（例如 Solar 使用原来的 `solar_all` 导出目录），这里继续指定那个目录。需要其中的 `base_predictions.npy`、`real_values.npy`、`indices.npz` 和 `base_output_metadata.npz`；Stage2 需要 `corel_test_predictions.npz`。工具不需要读取原始数据集、模型权重或 `residuals.h5`，也不要求旧元数据中的绝对划分路径在当前机器存在。
 
-工具按绝对预测起点 `sample_indices` 匹配 Stage1 的 `infer_indices`，不直接截取点预测的最后若干行；同时检查上游指纹、节点顺序、物理量纲、测试真实残差及掩码。残差文件旁若有 `hg_g_mlp_manifest.json`，还会检查其 Stage2 身份。缺失或不一致的元数据会报错，请使用本次实验对应的完整导出，不要手动修改指纹来绕过检查。
+工具按绝对预测起点 `sample_indices` 匹配 Stage1 的 `infer_indices`，同时检查上游指纹、节点顺序、物理量纲、测试真实残差及掩码。残差文件旁若有 `hg_g_mlp_manifest.json`，还会检查其 Stage2 身份。元数据缺失或不一致时会报错，需要提供对应运行的完整导出。
 
 输出为独立 NPZ，已有同名文件不会被覆盖：
 
@@ -119,9 +119,9 @@ python run_experiments.py aggregate-ablation
 python run_experiments.py report --tables-only
 ```
 
-敏感性默认沿用原实验的 metrics 存储模式，仅改变保存范围，不改变校准计算。
+敏感性结果默认采用 metrics 存储模式。
 
-敏感性入口检查旧 Stage2 的配置、文件完整性和数据身份；不合格的来源不能自动续跑。报告默认读取 `outputs/signed_ablation`，写入独立的 `outputs/paper_report`；省略 `--tables-only` 可生成配套图。输入矩阵不完整时默认报错，不能将部分结果当作完整论文成绩。
+敏感性入口检查已有 Stage2 的配置、文件完整性和数据身份，通过后复用对应产物。报告默认读取 `outputs/signed_ablation`，写入 `outputs/paper_report`；省略 `--tables-only` 可生成配套图。报告要求完整的实验矩阵，输入矩阵不完整时默认报错。
 
 汇总保留逐 seed 指标、样本标准差和配对统计检验。全局覆盖率不能代替节点/预测步公平性。历史输出中的 `corel_*`、`stage2_*` 和旧 engine 标识是文件协议字段，保留它们以防已保存产物失配。
 

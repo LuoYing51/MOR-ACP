@@ -1,4 +1,4 @@
-"""Run configured signed Stage3 cells sequentially; never train Stage2."""
+"""Run configured SHACI calibration jobs sequentially from Stage2 exports."""
 from __future__ import annotations
 import argparse
 from .config import DEFAULT_CONFIG, load_config

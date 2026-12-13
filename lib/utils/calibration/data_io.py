@@ -338,8 +338,10 @@ def residual_interval_metrics(
     mask: np.ndarray,
     alpha: float,
 ) -> dict[str, Any]:
-    """Compute residual-space diagnostics; these do not replace final physical-space
-    evaluation.
+    """Compute interval metrics for physical-unit residuals.
+
+    Adding the same point prediction to truth and both endpoints preserves
+    coverage, width and interval score when the evaluation mask is identical.
     """
 
     valid = (
