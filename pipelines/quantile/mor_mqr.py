@@ -1113,7 +1113,7 @@ def run_experiment(
         crossing_rate=np.asarray(crossing_rate, dtype=np.float64),
         **stage1_provenance,
     )
-    logger.info(f"MOR-MQR 测试集分位数预测结果 (已包含绝对坐标 inference_idxs) 已保存至: {pred_save_path}")
+    logger.info(f"MOR-MQR quantile predictions with absolute inference_idxs saved to: {pred_save_path}")
 
     fairness_paths = save_fairness_reports(
         fairness_records,
@@ -1184,7 +1184,7 @@ def run_experiment(
             **stage1_provenance,
         )
 
-    logger.info("--- Final Test Results (未校准时的评估结果) ---")
+    logger.info("--- Final test results before calibration ---")
     for metric_name, metric_obj in test_metrics.items():
         score = metric_obj.compute().item()
         logger.info(f"{metric_name}: {score:.4f}")

@@ -14,13 +14,13 @@ from .settings import REGISTERED_SEEDS
 
 # id, candidate, reference, short figure label, interpretation
 CONTRASTS = (
-    ("total_stage3", "full", "stage2_only", "Total Stage3", "Stage3全流程相对同一Full Stage2的总收益"),
-    ("local_global_start", "wo_stage3_structure_global_only", "stage2_only", "Local static + Global", "局部Scale/Recenter和Global ACI整体；不能分离Global与局部预处理"),
-    ("structured_global_start", "wo_dual_axis_aci", "stage2_only", "Structured static + Global", "结构Scale/Recenter与Global ACI整体"),
-    ("detailed_online", "full", "wo_dual_axis_aci", "Detailed online bundle", "固定结构预处理，新增Hyperedge/Graph/Node/Horizon在线层整体"),
-    ("stage3_structure", "full", "wo_stage3_structure", "Stage3 spatial bundle", "固定Stage2和Node/Horizon，新增结构预处理及HG/Graph在线层整体"),
-    ("node_horizon", "wo_stage3_structure", "wo_stage3_structure_global_only", "Node + Horizon", "无空间结构时，新增Node/Horizon在线层整体"),
-    ("static_structure", "wo_dual_axis_aci", "wo_stage3_structure_global_only", "Static spatial structure", "仅Global在线条件下，新增结构Scale/Recenter预处理"),
+    ("total_stage3", "full", "stage2_only", "Total Stage3", 'Total SHACI gain relative to the same Full MOR-MQR source'),
+    ("local_global_start", "wo_stage3_structure_global_only", "stage2_only", "Local static + Global", 'Combined local scale/recentering and Global ACI; their individual effects are not identified'),
+    ("structured_global_start", "wo_dual_axis_aci", "stage2_only", "Structured static + Global", 'Combined structural scale/recentering and Global ACI'),
+    ("detailed_online", "full", "wo_dual_axis_aci", "Detailed online bundle", 'Add the Hyperedge/Graph/Node/Horizon online bundle with fixed structural preprocessing'),
+    ("stage3_structure", "full", "wo_stage3_structure", "Stage3 spatial bundle", 'Add structural preprocessing and HG/Graph online control with fixed Stage2 and Node/Horizon states'),
+    ("node_horizon", "wo_stage3_structure", "wo_stage3_structure_global_only", "Node + Horizon", 'Add Node/Horizon online states without spatial structures'),
+    ("static_structure", "wo_dual_axis_aci", "wo_stage3_structure_global_only", "Static spatial structure", 'Add structural scale/recentering under Global-only online control'),
 )
 GAIN_METRICS = ("coverage_error_gain_pp", "winkler_gain", "node_coverage_error_gain_pp",
                 "width_gain", "tail_penalty_gain", "winkler_gain_percent",

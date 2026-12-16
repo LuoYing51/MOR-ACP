@@ -27,7 +27,7 @@ class EncoderDecoderModel(BaseModel):
                                      **decoder_kwargs)
 
     def forward(self, *args, decoder_kwargs=None, **kwargs):
-        # kwargs：u:[B,T,C1]
+        # kwargs: u:[B,T,C1]
         # x:[B,T,N, C2]
         # mask——target:[B,T',N, C3]
         out = self.encoder(*args, **kwargs)

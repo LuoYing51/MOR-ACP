@@ -592,7 +592,7 @@ def run_experiment(cfg: DictConfig):
     assert np.all(np.diff(oof_indices) > 0)
     logger.info(f'Time-safe OOF predictions: {oof_predictions_cat.shape}.')
 
-    logger.info(f"🚀 开始训练最终全局 Base 模型...")
+    logger.info('Training the final global base model...')
     final_train_idxs = np.intersect1d(global_splits['train'], valid_indices)
     final_val_idxs = np.intersect1d(global_splits['val'], valid_indices)
 
@@ -615,7 +615,7 @@ def run_experiment(cfg: DictConfig):
     future_y_hat, future_y_true, future_mask = collect_predictions(
         dm_final.test_dataloader(), final_model, dm_final, future_indices
     )
-    logger.info(f"✅ 未来预测生成完毕！60~100% 形状: {future_y_hat.shape}")
+    logger.info(f"Future forecasts generated; shape: {future_y_hat.shape}")
 
     y_hat_total = np.concatenate([oof_predictions_cat, future_y_hat], axis=0)
     y_true_total = np.concatenate([oof_y_true_cat, future_y_true], axis=0)
@@ -701,7 +701,7 @@ def run_experiment(cfg: DictConfig):
         with open(scaler_save_path, 'wb') as f:
 
             pickle.dump(dm_final.scalers, f)
-        logger.info(f"✅ 成功将第一阶段的 StandardScaler 保存至: {scaler_save_path}")
+        logger.info(f"Stage1 StandardScaler saved to: {scaler_save_path}")
 
         print(f"y_hat_total min:{np.min(y_hat_total)}")
         print(f"y_true_total min:{np.min(y_true_total)}")

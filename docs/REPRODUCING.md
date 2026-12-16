@@ -1,45 +1,41 @@
-# 复现实验
+# Reproducing the experiments
 
-仓库根目录即源码目录，直接包含 `run_experiments.py`、`mor_acp/`、`pipelines/` 和 `Fig/`。以下所有命令均在仓库根目录执行。默认入口为 `run_experiments.py` 或 `python -m mor_acp`；不需要在原研究工程中配置搜索路径。
+Run commands from the repository root. The launcher is `run_experiments.py` or `python -m mor_acp`.
 
-论文设置 α=0.05、0.10、0.20，目标覆盖率分别为 95%、90%、80%；三个数据集均使用 42、52、62、72、82 五个下游随机种子，方法比较和消融使用相同种子配置。先逐种子完整计算指标，再报告五个种子指标的均值 ± 样本标准差（ddof=1）。论文服务器设备与 PyTorch/CUDA 环境见 `ENVIRONMENT.md`。
+Miscoverage levels 0.05, 0.10 and 0.20 correspond to 95%, 90% and 80% target coverage. Datasets use downstream seeds 42, 52, 62, 72 and 82, matched across comparisons and ablations. Compute metrics within each seed, then report mean +/- sample standard deviation (`ddof=1`). See [environment details](ENVIRONMENT.md).
 
-## 1. 准备环境和数据
+## 1. Environment, data and Stage1
 
-按 `ENVIRONMENT.md` 安装依赖。原始数据由 TSL 对应数据集接口读取；Electricity 数据需按数据提供方的访问条件准备。三份论文使用的全局时间划分已保存在 `config/`，默认实验直接使用它们。
+Install dependencies using `ENVIRONMENT.md`. TSL dataset interfaces read raw data; Electricity inputs require preparation under the provider's access conditions. Use the three fixed splits in `config/` for paper reproduction.
 
-先检查源码资源，再生成 Stage1 点预测和滚动时间顺序 OOF 残差：
+Generate point forecasts and chronological rolling-origin OOF residuals:
 
 ```bash
 python tools/check_repository.py
 python run_experiments.py point-forecast --config configs/mor_mqr.yaml --datasets LA,Solar,Electricity --seed 42
 ```
 
-Stage1 来源保持原实验设定：每个数据集固定生成并复用一份 Stage1，五个下游训练种子不要求五份点预测。公开默认写入 `data/stage1/{dataset}/seed_42`。`--config` 从 MOR-MQR 配置读取同一输出目录与划分，不能与 `--output-root` / `--split-root` 同时使用。`--dry-run` 只显示计划；不加 `--config` 时仍可用原来的两个 root 参数自定义导出位置。
+Each dataset reuses one Stage1 source across five downstream seeds. Default exports are `data/stage1/{dataset}/seed_42`. `--config` shares paths with MOR-MQR and is mutually exclusive with `--output-root` and `--split-root`. Without `--config`, those root options support custom exports. Use `--dry-run` to inspect commands.
 
-Stage1 实现位于 `pipelines/point_forecast/`。其中 `la.py`、`solar.py`、`electricity.py` 分别执行三个数据集的基础 Transformer 训练，构造滚动 OOF 与后续时段的残差，导出点预测、真实值、掩码、索引及尺度元数据。模型参数位于 `config/training/model/transformer.yaml`，各数据集训练配置位于 `config/training/`。Solar 沿用 `solar_all` 的数据集掩码口径。`--seed` 指基础模型训练种子；该命令执行基础模型训练及 Stage1 结果导出。
+`pipelines/point_forecast/la.py`, `solar.py` and `electricity.py` train the base Transformer and export point forecasts, truth, masks, indices, OOF/future residuals and scale metadata. Model parameters are in `config/training/model/transformer.yaml`; training configurations are in `config/training/`. Solar retains the `solar_all` dataset-mask policy. `--seed` specifies the base model's seed.
 
-已有合格 Stage1 时，可在 `configs/mor_mqr.yaml` 中修改 `stage1_dir` 或 `stage1_dir_by_seed`；敏感性分析的数据映射在 `configs/sensitivity.yaml`。完整模型与消融应使用相同来源的输入与划分。
+To reuse Stage1, configure `stage1_dir` in `configs/mor_mqr.yaml` and dataset mappings in `configs/sensitivity.yaml`. Full-model and ablation runs share inputs and splits. `--resume` validates files, scale metadata, seed, split fingerprints and required HDF keys before skipping a job; this requires PyTables. The fixed-source protocol uses base seed 42.
 
-Stage1 的 `--resume` 校验已保存文件、尺度元数据、种子、划分指纹及 HDF 必需键，通过后跳过该任务。此检查需要 PyTables。固定目录复用协议下，基础模型使用 `--seed 42`，下游五个种子共用这份 Stage1。
+### Existing server Stage1 sources
 
-### 复用原服务器的 Stage1
-
-服务器配置 `configs/mor_mqr_server.yaml` 与公开配置的模型、训练参数、下游种子和划分相同，只改变 Stage1 来源。先在 Linux 服务器设置：
+`configs/mor_mqr_server.yaml` retains the public model parameters, downstream seeds and splits, and changes Stage1 locations. On Linux, set:
 
 ```bash
 export MOR_ACP_RESEARCH_ROOT=/path/to/research_root
 ```
 
-此时目录对应关系为：
-
-| 数据集 | 固定 Stage1 来源 |
+| Dataset | Fixed Stage1 source |
 |---|---|
 | LA | `$MOR_ACP_RESEARCH_ROOT/stage1_v2_results/LA/seed_42` |
 | Solar | `$MOR_ACP_RESEARCH_ROOT/solar_all/outputs/stage1` |
 | Electricity | `$MOR_ACP_RESEARCH_ROOT/stage1_v2_results/Electricity/seed_42` |
 
-已有这些结果时直接复用，不重复运行点预测训练：
+Reuse existing exports with:
 
 ```bash
 python run_experiments.py mor-mqr --config configs/mor_mqr_server.yaml --variants full,wo_ada_hg,wo_adaptive_graph
@@ -49,21 +45,21 @@ python run_experiments.py calibration-ablation
 python run_experiments.py sensitivity --config configs/sensitivity_server.yaml
 ```
 
-SHACI 和两类消融读取新生成的 Stage2，因而不需要另设 Stage1 路径。服务器敏感性配置继承同一 Stage1 来源。用于原始值区间还原的 `--stage1-dir` 也应选择表中对应目录。
+SHACI and ablations read the generated Stage2 exports. Server sensitivity inherits the same Stage1 mapping. Use the corresponding Stage1 source for interval restoration.
 
-只有缺少 Stage1、确实需要从头生成时，才运行 `point-forecast --config configs/mor_mqr_server.yaml --seed 42`。该命令将向表中位置导出结果；非空目录默认拒绝覆盖。可以先加 `--dry-run` 检查路径。
+If Stage1 is missing, generate it with `point-forecast --config configs/mor_mqr_server.yaml --seed 42`. Nonempty output directories are rejected. Inspect paths with `--dry-run` first.
 
-已有产物的元数据记录了生成时的绝对划分路径，复用时校验路径与文件指纹。如果 Stage1 记录的是原工程划分路径，应在相应配置的 `split_path` 中指定该文件，并确保指纹一致。来源或划分发生变化时，应为新的输入生成独立产物并记录对应配置。完整模型和消融均使用同一份 Stage1 来源。
+Existing metadata records absolute split paths and fingerprints. Point `split_path` at the recorded split file and verify its fingerprint. Changed inputs or splits require separate artifacts and configuration records.
 
-如需研究新的时间划分，可使用统一生成器，例如：
+To study a different time split:
 
 ```bash
 python -m pipelines.data.prepare_splits --config-path config/training/default_transformer.yaml --save-dir outputs/custom_splits
 ```
 
-生成自定义划分会改变实验协议；复现论文时使用仓库已保存的 NPZ，不覆盖它们。生成器保留原始实现的 purge 参数，具体值以保存的划分和命令参数为准。
+Custom splits change the experiment protocol. Paper reproduction uses the checked-in NPZ files. Purge gaps follow the saved splits and command arguments.
 
-## 2. MOR-MQR 与 SHACI
+## 2. MOR-MQR and SHACI
 
 ```bash
 python run_experiments.py mor-mqr --variants full,wo_ada_hg,wo_adaptive_graph
@@ -73,13 +69,13 @@ python run_experiments.py module-ablation
 python run_experiments.py calibration-ablation
 ```
 
-可通过 `--datasets LA --seeds 42 --dry-run` 先检查一个组合。模块消融复用对应的 MOR-MQR 架构输出；仅校准模块的消融复用 full 输出。`w/o SHACI Module` 来自 full 的原始区间行，不是另训一套模型。公开校准入口都使用带符号分数。
+Inspect one combination with `--datasets LA --seeds 42 --dry-run`. Architecture ablations use separately trained MOR-MQR exports; calibration-only ablations reuse Full. The no-SHACI result is extracted from Full's raw monotonized interval row. Public calibration uses signed scores.
 
-### 加回点预测，导出最终预测区间
+### Restore target-space intervals
 
-训练和 SHACI 保存的区间位于残差空间。需要原始变量空间的区间时，额外运行 `restore-intervals`。对于残差定义 `r = y - y_hat`，该工具只计算 `lower = y_hat + lower_residual`、`upper = y_hat + upper_residual`，不重新训练、校准、反归一化或裁剪负值。
+Saved intervals use residual space. For `r = y - y_hat`, `restore-intervals` computes `lower = y_hat + lower_residual` and `upper = y_hat + upper_residual` in physical units, with no inverse scaling or clipping.
 
-以下以 Solar、full、seed 42、alpha=0.1 为例；路径须替换为本次实验实际使用的目录与已保存的残差区间文件：
+Example for Solar, Full, seed 42 and alpha 0.1; replace paths with actual run locations:
 
 ```bash
 python run_experiments.py restore-intervals \
@@ -89,28 +85,28 @@ python run_experiments.py restore-intervals \
   --output outputs/physical_intervals/Solar/full/seed_42/intervals_alpha_0p1.npz
 ```
 
-也可以使用 `python -m pipelines.calibration.restore_intervals` 加上相同参数。实现文件为 `pipelines/calibration/restore_intervals.py`。LA、Electricity、其他 alpha 以及消融实验的已保存残差区间使用相同入口；其中 Stage2 必须指向该实验实际复用的 MOR-MQR 输出。例如，仅校准机制消融仍指向 full 的 Stage2。
+The same arguments work with `python -m pipelines.calibration.restore_intervals`. LA, Electricity, other alpha levels and saved ablation intervals use the same interface. Stage2 must identify the MOR-MQR source used by that experiment; calibration-only cases use Full.
 
-`--stage1-dir` 必须是生成这些残差时使用的目录，不能根据 MOR-MQR 的 seed 另选点预测。原实验若共享同一个 Stage1（例如 Solar 使用原来的 `solar_all` 导出目录），这里继续指定那个目录。需要其中的 `base_predictions.npy`、`real_values.npy`、`indices.npz` 和 `base_output_metadata.npz`；Stage2 需要 `corel_test_predictions.npz`。工具不需要读取原始数据集、模型权重或 `residuals.h5`，也不要求旧元数据中的绝对划分路径在当前机器存在。
+`--stage1-dir` identifies the point forecasts that generated the residuals, including shared sources such as Solar's original `solar_all` export. Required files are `base_predictions.npy`, `real_values.npy`, `indices.npz` and `base_output_metadata.npz`; Stage2 supplies `corel_test_predictions.npz`. Restoration reads these exports directly, without original datasets, weights, HDF residuals or old absolute split-file locations.
 
-工具按绝对预测起点 `sample_indices` 匹配 Stage1 的 `infer_indices`，同时检查上游指纹、节点顺序、物理量纲、测试真实残差及掩码。残差文件旁若有 `hg_g_mlp_manifest.json`，还会检查其 Stage2 身份。元数据缺失或不一致时会报错，需要提供对应运行的完整导出。
+Absolute origins in `sample_indices` and `infer_indices` determine alignment. Validation checks fingerprints, node order, units, residual truth and masks. A neighboring `hg_g_mlp_manifest.json`, when present, supplies another Stage2 identity check. Missing or inconsistent metadata raises an error.
 
-输出为独立 NPZ，已有同名文件不会被覆盖：
+A separate NPZ is written; existing files are not overwritten:
 
-| 字段 | 维度 / 含义 |
+| Field | Shape and meaning |
 |---|---|
-| `lower`、`upper` | `[S_test, H, N]`，原始变量空间的最终区间上下界 |
-| `point_prediction` | `[S_test, H, N]`，按测试索引对齐的 Stage1 点预测 |
-| `y_true` | `[S_test, H, N]`，Stage1 导出的原始真实值 |
-| `mask` | `[S_test, H, N]`，原实验有效值掩码，Solar 不重新解释零值 |
-| `sample_indices` | `[S_test]`，绝对预测起点 |
-| `alpha` 及来源信息 | 标称失覆盖率、数据/运行指纹和源文件路径 |
+| `lower`, `upper` | `[S_test,H,N]`, target-space endpoints |
+| `point_prediction` | `[S_test,H,N]`, aligned Stage1 forecasts |
+| `y_true` | `[S_test,H,N]`, original truth |
+| `mask` | `[S_test,H,N]`, observation validity |
+| `sample_indices` | `[S_test]`, absolute forecast origins |
+| `alpha` and provenance | Miscoverage, data/run fingerprints and source paths |
 
-默认实验 `H=24`；`N` 为对应数据集的节点数。取值、绘图或重新评估时必须继续使用 `mask`，无效位置不参与指标计算。加法以 float64 进行，避免额外的 float32 舍入；原训练产物、残差区间和指标文件均不改写。同一有效位置的覆盖、宽度及 Winkler 等区间指标在平移前后保持数学等价，浮点计算可能存在微小舍入差异。
+The default horizon is 24; N is the node count. Apply `mask` when plotting or evaluating. Addition uses float64; original artifacts remain intact. Coverage, width and Winkler scores are translation-invariant on matching valid cells, subject to floating-point rounding.
 
-只有 CSV 指标而没有已保存的残差区间 NPZ 时，无法从汇总值还原区间。该工具不会为此重新运行校准或改变原实验的保存设置。
+Restoration requires saved residual endpoints: CSV metrics alone cannot reconstruct intervals. The tool does not rerun calibration or change saving settings.
 
-## 3. 敏感性与表格
+## 3. Sensitivity and reporting
 
 ```bash
 python run_experiments.py sensitivity
@@ -119,12 +115,10 @@ python run_experiments.py aggregate-ablation
 python run_experiments.py report --tables-only
 ```
 
-敏感性结果默认采用 metrics 存储模式。
+Sensitivity uses metrics-only storage by default. Stage2 configurations, file completeness and identity are checked before reuse. Reports read `outputs/signed_ablation` and write `outputs/paper_report`; omit `--tables-only` for figures. Reports require a complete experiment matrix.
 
-敏感性入口检查已有 Stage2 的配置、文件完整性和数据身份，通过后复用对应产物。报告默认读取 `outputs/signed_ablation`，写入 `outputs/paper_report`；省略 `--tables-only` 可生成配套图。报告要求完整的实验矩阵，输入矩阵不完整时默认报错。
+Summaries retain per-seed metrics, sample standard deviations and paired tests. Node and horizon fairness accompany global coverage. Versioned artifact names retain their existing reader/writer contracts.
 
-汇总保留逐 seed 指标、样本标准差和配对统计检验。全局覆盖率不能代替节点/预测步公平性。历史输出中的 `corel_*`、`stage2_*` 和旧 engine 标识是文件协议字段，保留它们以防已保存产物失配。
+## Public experiment scope
 
-## 本次公开范围
-
-详见 [实验矩阵](../mor_acp/shaci/module_ablation/ABLATION_MATRIX.md)。calibration-ablation 共用 module_ablation 执行路径；不再维护额外内部开关版本。敏感性只运行 online_gamma，固定 hyperedge_rate=0.8。其余论文步骤和数据契约保持适用。
+See the [experiment matrix](../mor_acp/shaci/module_ablation/ABLATION_MATRIX.md). Calibration ablations share the model-ablation engine and select the three registered calibration cases. Sensitivity scans `online_gamma` at fixed `hyperedge_rate=0.8`.

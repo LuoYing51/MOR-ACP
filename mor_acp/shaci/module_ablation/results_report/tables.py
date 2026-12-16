@@ -3,7 +3,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 from .. import aggregate_results as original
-from .settings import ALL_METRICS, METRICS, UNITS, ORDER, LABELS, CHINESE, REGISTERED_SEEDS
+from .settings import ALL_METRICS, METRICS, UNITS, ORDER, LABELS, DESCRIPTIONS, REGISTERED_SEEDS
 
 
 def save(frame, path):
@@ -66,7 +66,7 @@ def build(frame, directory):
     save(long, directory / "summary_long.csv")
     save(original.summarize(frame), directory / "summary_wide.csv")
     main = long[long.metric.isin(METRICS)].copy()
-    main["mean_std"] = main.apply(lambda r: "%.6f ± %.6f" % (r["mean"], r["std"])
+    main["mean_std"] = main.apply(lambda r: "%.6f +/- %.6f" % (r["mean"], r["std"])
         if pd.notna(r["std"]) else "%.6f (n=1)" % r["mean"], axis=1)
     paper = main.pivot(index=["dataset", "variant", "alpha", "n_seeds"], columns="metric", values="mean_std").reset_index()
     save(paper, directory / "paper_table.csv")
@@ -94,7 +94,7 @@ def build(frame, directory):
     save(original.friedman_tests(frame), directory / "friedman_tests.csv")
     diagnostic = long[~long.metric.isin(METRICS)]
     save(diagnostic, directory / "signed_diagnostics_summary.csv")
-    labels = pd.DataFrame([dict(variant=v, figure_label=LABELS[v], chinese_name=CHINESE[v],
+    labels = pd.DataFrame([dict(variant=v, figure_label=LABELS[v], description=DESCRIPTIONS[v],
         family="reference" if v == "full" else original.VARIANT_FAMILY[v]) for v in ORDER])
     save(labels, directory / "variant_labels.csv")
     # Explicit long-form plotting values; no hidden chart-side aggregation.

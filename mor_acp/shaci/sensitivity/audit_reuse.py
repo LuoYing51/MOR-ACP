@@ -77,22 +77,22 @@ def main(argv=None):
                 for row in report["stage2"]]
     write_csv(destination / "stage2_reuse.csv", csv_rows, ["dataset", "seed", "rate", "status", "reason", "directory"])
     counts = report["stage2_status_counts"]
-    lines = ["# 旧实验文件复用审计", "", "仅反映当前机器可见文件；服务器未同步结果不能据此判断。", "",
-             "Stage1 与 Stage2 不依赖共形分数符号；完整且来源/参数一致才可复用。旧非负 Stage3 指标仅作比较，必须重新运行带符号 Stage3。", "",
-             "| 状态 | 数量 |", "|---|---:|"]
+    lines = ['# Artifact reuse audit', "", 'Inventory of artifacts visible on this machine.', "",
+             'Stage1 and Stage2 reuse requires complete artifacts with matching inputs and parameters. Signed Stage3 calibration is rerun from compatible sources; existing nonnegative metrics serve as references.', "",
+             '| Status | Count |', "|---|---:|"]
     lines += ["| {} | {} |".format(key, value) for key, value in sorted(counts.items())]
-    lines += ["", "## 当前 Stage1", ""]
-    lines += ["- {}：{}；{}".format(row["dataset"], row["status"], row["directory"]) for row in report["stage1"]]
-    lines += ["", "## Stage2 逐项结论", ""]
-    lines += ["- {} / seed={} / rate={}：**{}**。{}。路径：{}".format(
+    lines += ["", '## Current Stage1', ""]
+    lines += ["- {}: {}; {}".format(row["dataset"], row["status"], row["directory"]) for row in report["stage1"]]
+    lines += ["", '## Stage2 decisions', ""]
+    lines += ['- {} / seed={} / rate={}: **{}**. {}. Path: {}'.format(
         row.get("dataset"), row.get("seed"), row.get("rate"), row["status"], row.get("reason", ""), row["directory"])
         for row in report["stage2"]]
-    lines += ["", "旧 Stage3 指标文件：{}；已有带符号参考结果：{}。".format(len(report["old_stage3_metrics"]), len(report["signed_reference_results"])),
-              "", "checkpoint_only_or_partial 仅表示尚有权重/部分文件，不能直接运行新 Stage3；需用原模型和输入重新导出完整预测与图，或重新训练。",
-              "cleaned_metrics_only 表示大型数组已清理，CSV/日志不足以重建共形分数池。",
-              "reusable 结果由训练参数、Stage1/划分身份和预测/图工件指纹核验；不会按测试集指标挑选模型。",
-              "", "完整数据见 reuse_audit.json 与 stage2_reuse.csv。"]
-    (destination / "复用审计报告.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    lines += ["", 'Existing Stage3 metric files: {}; signed reference results: {}.'.format(len(report["old_stage3_metrics"]), len(report["signed_reference_results"])),
+              "", 'checkpoint_only_or_partial: re-export complete predictions and structures using the source model and inputs, or retrain.',
+              'cleaned_metrics_only: large arrays were removed; CSV files and logs cannot reconstruct score pools.',
+              'reusable: training parameters, Stage1/split identity and prediction/structure fingerprints match.',
+              "", 'Details: reuse_audit.json and stage2_reuse.csv.']
+    (destination / 'reuse_audit_report.md').write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("Stage2 status counts: " + str(counts))
     print("Audit: " + str(destination))
 

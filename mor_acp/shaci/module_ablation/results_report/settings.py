@@ -18,9 +18,9 @@ UNITS = {key: "fraction" for key in (
     "interval_expansion_rate", "interval_unchanged_width_rate", "raw_interval_crossing_rate", "interval_repair_rate",
 )}
 ALL_METRICS = tuple(dict.fromkeys((*METRICS, *SIGNED_DIAGNOSTICS)))
-CHINESE = {
-    "full": "完整方法", "wo_ada_hg": "去自适应超图", "wo_adaptive_graph": "去自适应图",
-    "wo_stage3_structure": "本地校正与全局、节点及预测步在线状态",
-    "wo_stage3_structure_global_only": "本地校正与全局在线状态",
-    "wo_dual_axis_aci": "结构校正与全局在线状态", "stage2_only": "仅MOR-MQR，无SHACI",
+DESCRIPTIONS = {
+    "full": 'Full method', "wo_ada_hg": 'Without adaptive hypergraph', "wo_adaptive_graph": 'Without adaptive graph',
+    "wo_stage3_structure": 'Local correction with Global, Node and Horizon online states',
+    "wo_stage3_structure_global_only": 'Local correction with Global online states',
+    "wo_dual_axis_aci": 'Structural correction with Global online states', "stage2_only": 'MOR-MQR only, without SHACI',
 }

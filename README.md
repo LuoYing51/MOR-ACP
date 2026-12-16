@@ -72,17 +72,17 @@ The public settings are in `configs/`; existing qualified Stage1 data can be map
 
 See [reproduction steps](docs/REPRODUCING.md), [data contracts](docs/DATA.md), and [paper-to-code map](docs/CODE_MAP.md).
 
-To export final target-space intervals, use `python run_experiments.py restore-intervals --help`. This adds the matching Stage1 point forecasts to saved residual endpoints; see the [restoration example](docs/REPRODUCING.md#加回点预测导出最终预测区间).
+To export final target-space intervals, use `python run_experiments.py restore-intervals --help`. This adds the matching Stage1 point forecasts to saved residual endpoints; see the [restoration example](docs/REPRODUCING.md#restore-target-space-intervals).
 
 **Solar data protocol:** the main method preserves the SolarBenchmark dataset mask and excludes nonfinite values. See [data contracts](docs/DATA.md).
 
-## 论文实验范围
+## Paper experiment scope
 
-本仓库包含完整模型、论文三项模型消融、三项校准消融和在线学习率 gamma 敏感性。
+The repository includes the full model, three model ablations, three calibration ablations and sensitivity to the online learning rate gamma.
 
-- [论文实验矩阵](mor_acp/shaci/module_ablation/ABLATION_MATRIX.md)
+- [Paper experiment matrix](mor_acp/shaci/module_ablation/ABLATION_MATRIX.md)
 
-`calibration-ablation` 复用 `module-ablation` 的引擎与结果目录，只选择 Full 和三项校准消融。`sensitivity` 默认且仅扫描 online_gamma，固定超边比例为 0.8。
+`calibration-ablation` shares the engine and output directory with `module-ablation` and selects Full plus the three calibration ablations. `sensitivity` scans only `online_gamma`, with the hyperedge ratio fixed at 0.8.
 
 ## Acknowledgments
 
